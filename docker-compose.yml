@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  mysql-proxy:
+    image: alpine/socat
+    container_name: mysql-proxy-local
+    command: "tcp-listen:3306,fork,reuseaddr unix-connect:/var/run/mysqld/mysqld.sock"
+    volumes:
+      - ${MYSQL_SOCKET_PATH}:/var/run/mysqld/mysqld.sock
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin-local
+    ports:
+      - "8090:80"
+    environment:
+      - PMA_HOST=mysql-proxy
+      - PMA_PORT=3306
+      - PMA_USER=root
+      - PMA_PASSWORD=root
+      - MYSQL_ROOT_PASSWORD=root
+    depends_on:
+      - mysql-proxy
+    restart: unless-stopped
